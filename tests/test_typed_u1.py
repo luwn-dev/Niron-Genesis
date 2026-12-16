@@ -126,13 +126,31 @@ def audit(out):
             print("U1_IMAGE",target,len(image),hashlib.sha256(image).hexdigest(),flush=True)
             for i in range(0,len(image),32):
                 print("U1HEX",target,image[i:i+32].hex(" "),flush=True)
+        compact_source = tmp/"compact.S"
+        compact_source.write_bytes(sp.check_output(["python3",str(TYPED/"generate_windows.py"),"--compact"]))
+        compact = out/"x86_64-windows-compact"
+        sp.run(["as","--64","-I",str(TYPED),"-o",str(tmp/"audit.o"),str(compact_source)],check=True)
+        assert not sp.check_output(["nm","-u",str(tmp/"audit.o")]).strip()
+        sp.run(["objcopy","-O","binary","-j",".text",str(tmp/"audit.o"),str(compact)],check=True)
+        old = (out/"x86_64-windows").read_bytes()
+        new = compact.read_bytes()
+        assert len(new)==2048 and len(old)==5120
+        assert bytes.fromhex((TYPED/"experimental/x86_64-windows.hex").read_text()) == new
+        assert hashlib.sha256(new).hexdigest()=="f8cdb68e6035ec770cc45fa443739a3ef1bdd695cd8b287d8df725a560f75c56"
+        # Exactly three header bytes change; executable and imported bytes
+        # are identical at unchanged RVAs, with no executable RW mapping.
+        assert [i for i in range(512) if old[i]!=new[i]]==[0x9d,0x199,0x1c5]
+        assert old[0x200:0x600]==new[0x200:0x600]
+        assert old[0x600:0x1200]==bytes(0xc00)
+        assert old[0x1200:]==new[0x600:]
+        print("U1 compact PE: 2048 B, exact code/import bytes and RVAs")
         elf=out/"x86_64-linux"
         elf.chmod(0o700)
         verify(elf)
         seed=tmp/"g0"
         seed.write_bytes(bytes.fromhex((ROOT/"genesis/seed/x86_64-linux.hex").read_text()))
         seed.chmod(0o700)
-        for image in (elf,out/"x86_64-windows"):
+        for image in (elf,out/"x86_64-windows",compact):
             data=image.read_bytes()
             assert invoke(seed,data.hex().encode())==(0,data)
         (out/"seed.hex").write_text((ROOT/"genesis/seed/x86_64-windows.hex").read_text())
@@ -143,11 +161,13 @@ def windows(out):
         tmp=pathlib.Path(tmp)
         seed=tmp/"g0.exe"
         seed.write_bytes(bytes.fromhex((out/"seed.hex").read_text()))
-        image=(out/"x86_64-windows").read_bytes()
-        assert invoke(seed,image.hex().encode())==(0,image)
-        exe=tmp/"u1.exe"
-        exe.write_bytes(image)
-        verify(exe)
+        for name in ("x86_64-windows","x86_64-windows-compact"):
+            image=(out/name).read_bytes()
+            assert invoke(seed,image.hex().encode())==(0,image)
+            exe=tmp/"u1.exe"
+            exe.write_bytes(image)
+            verify(exe)
+
 
 
 def native_arm():
@@ -181,3 +201,4 @@ if __name__ == "__main__":
         native_arm()
     else:
         (audit if a.mode=="build" else windows)(a.folder)
+

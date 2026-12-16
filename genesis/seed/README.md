@@ -43,3 +43,6 @@ The compact x64 revision preserves the strict grammar, error statuses, EINTR ret
 For bulk decoding on Linux x86-64 use optional [G0 Fast](../fast/README.md), 319-byte image, 4096-byte fixed in-place buffer. Minimal G0 stays the trusted initial seed. The two variants differ in read-ahead/output timing, not the strict grammar.
 
 Optional [SIMD](../simd/README.md) variant for dense HEX streams: 628 bytes, baseline SSE2.
+
+
+An optional [242-byte x64 research candidate](experimental/README.md) is audited separately; it does not change the canonical seed or release pins.
