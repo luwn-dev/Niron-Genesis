@@ -4,6 +4,8 @@ import hashlib
 import random
 import subprocess as sp
 import tempfile
+import statistics
+import time
 
 from test_seed import ROOT, images, reference
 
@@ -16,7 +18,9 @@ def main():
         candidate=tmp/"candidate"
         sp.run(["objcopy","-O","binary","-j",".text",str(tmp/"audit.o"),str(candidate)],check=True)
         raw=candidate.read_bytes()
-        assert len(raw) < 376, len(raw)
+        assert len(raw) == 344, len(raw)
+        assert raw == bytes.fromhex(src.with_suffix(".hex").read_text())
+        assert hashlib.sha256(raw).hexdigest()=="59be77c1bde771326f148e21ffa312db393dbb77e6f55c85c96d0a6776b827ea"
         current=tmp/"current"
         current.write_bytes(images()["aarch64-linux"])
         for path in (current,candidate): path.chmod(0o755)
@@ -45,7 +49,18 @@ def main():
         clone.chmod(0o755)
         assert sp.run([str(clone)],input=b"",check=True).returncode==0
         print("ARM_CANDIDATE",len(raw),hashlib.sha256(raw).hexdigest())
-        # Emit exact independently assembled candidate for later review/pinning.
-        print("ARM_CANDIDATE_HEX",raw.hex(" "))
+        # Matched median; includes startup and pipe I/O, not isolated decoder cost.
+        for n in (16*1024,256*1024):
+            data=random.Random(n).randbytes(n)
+            wire=data.hex().encode()
+            times={p:[] for p in (current,candidate)}
+            for run in range(5):
+                for path in ((current,candidate) if run%2==0 else (candidate,current)):
+                    t=time.perf_counter()
+                    r=sp.run([str(path)],input=wire,capture_output=True,check=True)
+                    times[path].append((time.perf_counter()-t)*1000)
+                    assert r.stdout==data
+            print("ARM_BENCH", n, "current_ms",round(statistics.median(times[current]),3),
+                  "candidate_ms",round(statistics.median(times[candidate]),3))
 if __name__=="__main__":
     main()

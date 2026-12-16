@@ -43,11 +43,14 @@ proof of smallest possible decoder.
 AArch64 canonical 376 B = 120 B ELF + 256 B (64 fixed-width instructions).
 The ARM experimental source reuses the comment-reset path, replaces
 sentinel comparisons with bit tests, and removes redundant branches,
-without changing the original read/write argument setup. From its 56
-instructions, the predicted ELF size is 344 B (32 B smaller), not yet
-independently assembled locally. Native ARM CI assembles and exercises
-it against the canonical seed and the independent oracle; exact image
-bytes and digest must be reviewed before pinning. No speed claim. Windows x64 canonical 1536 B:
+without changing the original read/write argument setup. Native
+[ARM CI](https://github.com/luwn-dev/Niron-Genesis/actions/runs/49730552886)
+independently assembled and verified 344 B (32 B smaller, 8.51%), exact
+grammar, all platform images, invalid input, /dev/full and self reproduction.
+The candidate HEX is the exact image from that successful native run:
+`59be77c1bde771326f148e21ffa312db393dbb77e6f55c85c96d0a6776b827ea`.
+A subsequent native test compares against that image and measures matched
+current/candidate dense-input timings. No speed claim yet. Windows x64 canonical 1536 B:
 three 512 B aligned file regions (headers, RX code, RW imports); shrinking
 code alone will not shrink the image with this layout. Do not combine them
 into unsafe RWX or use hard-coded Windows syscall numbers. PE loader,
