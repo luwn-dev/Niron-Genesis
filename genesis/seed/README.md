@@ -56,11 +56,13 @@ Accepts only ASCII HEX digits and LF (including LF between nibbles); all other b
 
 Local AMD EPYC 9V74 virtualized Linux, median of three subprocess pipe runs, equal decoded bytes, decimal MB/s of HEX input:
 
-| Profile | Native bytes | 128 KiB input | 2 MiB input |
-|---|---:|---:|---:|
-| Canonical G0 | 250 | 1.76 | 2.89 |
-| HEX+LF | 222 | 3.12 | 2.92 |
-| Fast | 319 | 78.83 | 138.56 |
-| SIMD (SSE2) | 628 | 148.23 | 414.71 |
+| Profile | Native bytes | I/O buffer | 128 KiB input | 2 MiB input |
+|---|---:|---|---:|---:|
+| Canonical G0 | 250 | 1 B | 1.76 | 2.89 |
+| HEX+LF | 222 | 1 B | 3.12 | 2.92 |
+| Fast | 319 | 4096 B, stack, in-place | 78.83 | 138.56 |
+| SIMD (SSE2) | 628 | 4096 B, stack, in-place | 148.23 | 414.71 |
 
 Reproduce with the test script's optional `--benchmark` argument and the four native executable paths. This includes process/pipe overhead; not an in-memory codec benchmark. The reduced grammar does not materially improve bulk throughput here; use Fast/SIMD where appropriate.
+
+Only canonical G0 is the trusted bootstrap seed. Fast and SIMD are optional bulk decoders, not required bootstrap stages. The reported throughput is ASCII HEX input bytes per second, including subprocess/pipe overhead; decoded output is half that rate. These numbers do not establish parity with Zstd on arbitrary input.
