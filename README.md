@@ -64,7 +64,7 @@ Historical comparison fixtures in archive/ are not release tools.
 
 ## Relationship to the SDO roadmap
 
-Genesis remains the small auditable bootstrap and native assembly/module path. The [SDO development roadmap](https://github.com/luwn-dev/Niron-SDO/blob/main/docs/DEVELOPMENT_ROADMAP.md) adds future verified BOLT/BITE, WOOF/MEoW and RUNE above it; these guarantees are not properties of arbitrary raw NAS or machine bytes. Preserve each stage, host/target contract, canonical HEX/NAS and differential tests. No new mandatory compiler/runtime dependency.
+Genesis remains the small auditable bootstrap and native assembly/module path. The [SDO development roadmap](https://github.com/luwn-dev/Niron-SDO/blob/main/docs/DEVELOPMENT_ROADMAP.md) adds future verified resource budgets, ownership evidence and causal replay above it; these guarantees are not properties of arbitrary raw NAS or machine bytes. Preserve each stage, host/target contract, canonical HEX/NAS and differential tests. No new mandatory compiler/runtime dependency.
 
 ## License
 
