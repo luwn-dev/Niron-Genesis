@@ -69,3 +69,7 @@ Genesis remains the small auditable bootstrap and native assembly/module path. T
 ## License
 
 [Apache License 2.0](LICENSE).
+
+### Seed optimization research
+
+The canonical 250-byte x64 G0 is unchanged. An isolated [222-byte HEX+LF candidate](genesis/seed/README.md#experimental-hexlf-profile-not-canonical) keeps conventional ELF headers and deliberately narrows the grammar. Fast and SSE2 SIMD are already available; local measurements compare identical decode outputs. Future NAS optimization includes bounded token dispatch, safe comment scanning and staged fusion; no promised throughput or minimum size. NAS is not a general-purpose compressor.
