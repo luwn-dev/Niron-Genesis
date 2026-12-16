@@ -26,3 +26,6 @@ The existing U0 remains unchanged for NAS0–3 and a mode. U1 is not a full repl
 | Linux AArch64 | 892 | `254b615d07e38a71b16da1ccb0bbf454a78e693b2b3f96f54e9577964f5a16af` |
 
 Each host is checked by native execution against the same independent byte oracle: all valid register pairs, immediate boundaries, raw records, malformed fields, truncated streams, exact budgets, and 1 MiB output. Canonical HEX can be materialized by G0. Windows CI uses Windows Server 2022, not a separately tested Windows 10 installation. The PE audit source is generated from the shared kernel and host adapter; canonical symbolic NAS0 for U1 is not yet provided.
+
+
+[Experimental 2048 B compact Windows PE](experimental/README.md) preserves the loaded code and data at identical RVAs. Canonical and release image unchanged pending native checks.
