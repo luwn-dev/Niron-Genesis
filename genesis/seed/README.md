@@ -46,3 +46,21 @@ Optional [SIMD](../simd/README.md) variant for dense HEX streams: 628 bytes, bas
 
 
 An optional [242-byte x64 research candidate](experimental/README.md) is audited separately; it does not change the canonical seed or release pins.
+
+## Experimental HEX+LF profile (not canonical)
+
+[Source](experimental/hex-lf-x86_64-linux.S) · [HEX](experimental/hex-lf-x86_64-linux.hex) · [test](../../tests/test_seed_hex_lf.py).
+
+222 bytes, SHA-256 `4bbab032342907956c9dbea1156567374d92fadaf436928835b7722589fbe712`.
+Accepts only ASCII HEX digits and LF (including LF between nibbles); all other bytes, comments, spaces and CR are rejected with status 2. The independent 250-byte canonical seed and 242-byte full-grammar candidate stay unchanged. Standard 120-byte ELF headers, no overlap, no heap, byte-at-a-time I/O. Audit: 1170 oracle cases, self reproduction and /dev/full write failure. No universal minimality or speed claim.
+
+Local AMD EPYC 9V74 virtualized Linux, median of three subprocess pipe runs, equal decoded bytes, decimal MB/s of HEX input:
+
+| Profile | Native bytes | 128 KiB input | 2 MiB input |
+|---|---:|---:|---:|
+| Canonical G0 | 250 | 1.76 | 2.89 |
+| HEX+LF | 222 | 3.12 | 2.92 |
+| Fast | 319 | 78.83 | 138.56 |
+| SIMD (SSE2) | 628 | 148.23 | 414.71 |
+
+Reproduce with the test script's optional `--benchmark` argument and the four native executable paths. This includes process/pipe overhead; not an in-memory codec benchmark. The reduced grammar does not materially improve bulk throughput here; use Fast/SIMD where appropriate.
